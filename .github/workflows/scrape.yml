@@ -1,0 +1,72 @@
+# GitHub Actions - Automatyczne scrapowanie co tydzień
+# Ten workflow uruchamia scraper co poniedziałek o 9:00 UTC
+
+name: Weekly Scraping
+
+on:
+  # Uruchom co poniedziałek o 9:00 UTC (10:00/11:00 CET/CEST)
+  schedule:
+    - cron: '0 9 * * 1'
+  
+  # Pozwól na ręczne uruchomienie
+  workflow_dispatch:
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    
+    steps:
+      # 1. Pobierz kod z repozytorium
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      # 2. Zainstaluj Python
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      # 3. Cache dla pip (przyspiesza instalację)
+      - name: Cache pip packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+      
+      # 4. Zainstaluj zależności
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      
+      # 5. Stwórz katalogi
+      - name: Create directories
+        run: |
+          mkdir -p data logs
+      
+      # 6. Uruchom scraper
+      - name: Run scraper
+        run: |
+          python scraper_manager.py
+      
+      # 7. Zapisz artefakty (dane i logi)
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: scraping-results-${{ github.run_number }}
+          path: |
+            data/
+            logs/
+          retention-days: 30
+      
+      # 8. Commit wyników do repozytorium (opcjonalne)
+      # Odkomentuj poniższe jeśli chcesz zapisywać dane w repo
+      # - name: Commit results
+      #   run: |
+      #     git config --local user.email "action@github.com"
+      #     git config --local user.name "GitHub Action"
+      #     git add data/
+      #     git diff --quiet && git diff --staged --quiet || git commit -m "Auto: Update scraping results $(date +%Y-%m-%d)"
+      #     git push

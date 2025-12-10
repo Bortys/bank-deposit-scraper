@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+ENV/
+env/
+.venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Dane lokalne (nie wysyłaj na GitHub)
+*.db
+*.sqlite
+*.sqlite3
+data/*.csv
+data/*.json
+!data/.gitkeep
+
+# Logi
+logs/*.log
+*.log
+
+# System
+.DS_Store
+Thumbs.db
+
+# Pliki wrażliwe
+.env
+*.env
+config.ini
+secrets.*
+
+# Playwright
+playwright/.cache/
+
+# Tymczasowe
+*.tmp
+*.temp
+.cache/
